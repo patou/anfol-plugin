@@ -168,6 +168,8 @@ class Anfol
 		$this->loader->add_action('load-edit.php', $plugin_admin, 'update_subscription_price_parse_bulk_actions');
 		$this->loader->add_filter('handle_bulk_actions-edit-shop_subscription', $plugin_admin, 'update_subscription_price_handle_custom_bulk_action', 10, 3);
 		$this->loader->add_action('admin_notices', $plugin_admin, 'update_subscription_price_custom_bulk_action_admin_notice');
+		$this->loader->add_action('wp_ajax_anfol_mark_order_complete', $plugin_admin, 'ajax_mark_order_complete');
+		$this->loader->add_action('wp_ajax_nopriv_anfol_mark_order_complete', $plugin_admin, 'ajax_mark_order_complete');
 	}
 
 	/**
@@ -187,6 +189,7 @@ class Anfol
 		$this->loader->add_action('tablepress_cell_content', $plugin_public, 'tablepress_chants_buy_button', 10, 4);
 		$this->loader->add_action('init', $plugin_public, 'register_to_shipping_order_status');
 		$this->loader->add_action('wc_order_statuses', $plugin_public, 'add_to_shipping_to_order_statuses');
+		$this->loader->add_action('woocommerce_order_is_download_permitted', $plugin_public, 'allow_downloads_for_custom_status', 5, 2);
 		$this->loader->add_action('woocommerce_order_status_changed', $plugin_public, 'change_order_status_to_shipping', 10, 4);
 		$this->loader->add_action('woocommerce_email_classes', $this, 'register_order_to_shipping_email');
 	}

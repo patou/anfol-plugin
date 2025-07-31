@@ -132,6 +132,26 @@ class Anfol_Public {
 		) );
 	}
 
+	/**
+	 * Permet de télécharger les fichiers pour les commandes en statut "À livrer"
+	 * 
+	 * @param bool $is_download_permitted
+	 * @param WC_Order $order
+	 * @return bool
+	 */
+	public function allow_downloads_for_custom_status($is_download_permitted, $order) {
+		if ($order->get_status() === 'to-shipping') {
+			$is_download_permitted = true;
+		}
+		return $is_download_permitted;
+	}
+
+	/**
+	 * Ajoute le statut "À livrer" à la liste des statuts de commande pour les commandes en cours
+	 * 
+	 * @param array $order_statuses
+	 * @return array
+	 */
 	public function add_to_shipping_to_order_statuses( $order_statuses ) {
 		$new_order_statuses = array();
 		foreach ( $order_statuses as $key => $status ) {
@@ -143,6 +163,15 @@ class Anfol_Public {
 		return $new_order_statuses;
 	 }
 
+	/**
+	 * Si le statut de la commande est "processing", on change le statut en "A livrer" si la commande contient des produits physiques
+	 * Sinon on change le statut en "completed"
+	 * @param mixed $order_id
+	 * @param mixed $from
+	 * @param mixed $to
+	 * @param mixed $order
+	 * @return void
+	 */
 	public function change_order_status_to_shipping($order_id, $from, $to, $order) {
 		if ($to !== 'processing') return;
 		$has_to_shipping = false;

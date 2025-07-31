@@ -38,13 +38,14 @@ if ( ! defined( 'WPINC' ) ) {
  * Rename this for your plugin and update it as you release new versions.
  */
 define( 'ANFOL_VERSION', '1.0.0' );
+define( 'ANFOL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-anfol-activator.php
  */
 function activate_anfol() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-anfol-activator.php';
+	require_once ANFOL_PLUGIN_DIR . 'includes/class-anfol-activator.php';
 	Anfol_Activator::activate();
 }
 
@@ -53,7 +54,7 @@ function activate_anfol() {
  * This action is documented in includes/class-anfol-deactivator.php
  */
 function deactivate_anfol() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-anfol-deactivator.php';
+	require_once ANFOL_PLUGIN_DIR . 'includes/class-anfol-deactivator.php';
 	Anfol_Deactivator::deactivate();
 }
 
@@ -64,7 +65,7 @@ register_deactivation_hook( __FILE__, 'deactivate_anfol' );
  * The core plugin class that is used to define internationalization,
  * admin-specific hooks, and public-facing site hooks.
  */
-require plugin_dir_path( __FILE__ ) . 'includes/class-anfol.php';
+require ANFOL_PLUGIN_DIR . 'includes/class-anfol.php';
 
 /**
  * Begins execution of the plugin.

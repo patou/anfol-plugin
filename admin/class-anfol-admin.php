@@ -246,6 +246,41 @@ class Anfol_Admin
 		}
 	}
 
+	/**
+	 * Action AJAX pour marquer une commande comme terminée (completed), accessible aux non connectés
+	 * et retourne une réponse HTML avec un lien vers la liste des commandes WooCommerce.
+	 */
+	public function ajax_mark_order_complete() {
+		$order_id = isset( $_REQUEST['order_id'] ) ? absint( $_REQUEST['order_id'] ) : 0;
+		$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( $_REQUEST['_wpnonce'] ) : '';
+		$order_list_url = admin_url('edit.php?post_status=wc-to-shipping&post_type=shop_order');
+		$site_name = get_bloginfo('name');
+		$box_style = 'max-width:480px;margin:40px auto;padding:32px 24px;background:#fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.08);font-family:sans-serif;text-align:center;';
+		$title_style = 'font-size:1.3em;font-weight:bold;color:#2271b1;margin-bottom:12px;';
+		$msg_style = 'font-size:1.1em;margin-bottom:18px;';
+		$link_style = 'display:inline-block;margin-top:18px;padding:10px 22px;background:#2271b1;color:#fff;text-decoration:none;border-radius:4px;font-weight:bold;';
+
+		if ( ! $order_id || ! wp_verify_nonce( $nonce, 'anfol_mark_order_complete_' . $order_id ) ) {
+			http_response_code(400);
+			echo '<div style="' . $box_style . '"><div style="' . $title_style . '">' . esc_html($site_name) . '</div><div style="color:#b32d2e;font-weight:bold;">' . esc_html__('Requête non valide.', 'anfol') . '</div><a href="' . esc_url($order_list_url) . '" style="' . $link_style . '">' . esc_html__('Voir la liste des commandes', 'anfol') . '</a></div>';
+			exit;
+		}
+
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			http_response_code(404);
+			echo '<div style="' . $box_style . '"><div style="' . $title_style . '">' . esc_html($site_name) . '</div><div style="color:#b32d2e;font-weight:bold;">' . esc_html__('Commande introuvable.', 'anfol') . '</div><a href="' . esc_url($order_list_url) . '" style="' . $link_style . '">' . esc_html__('Voir la liste des commandes', 'anfol') . '</a></div>';
+			exit;
+		}
+
+		$order_number = $order->get_order_number();
+		$order_url = admin_url('post.php?post=' . $order_id . '&action=edit');
+		$order->update_status( 'completed', __( 'Commande marquée comme terminée via le lien dans l’email.', 'anfol' ) );
+		$msg = 'Commande <a href="' . esc_url($order_url) . '" style="color:#2271b1;text-decoration:underline;">#' . esc_html($order_number) . '</a> marquée comme terminée.';
+		echo '<div style="' . $box_style . '"><div style="' . $title_style . '">' . esc_html($site_name) . '</div><div style="color:#217a00;font-weight:bold;' . $msg_style . '">' . $msg . '</div><a href="' . esc_url($order_list_url) . '" style="' . $link_style . '">' . esc_html__('Voir la liste des commandes', 'anfol') . '</a></div>';
+		exit;
+	}
+
 
 
 }
