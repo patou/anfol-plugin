@@ -170,6 +170,7 @@ class Anfol
 		$this->loader->add_action('admin_notices', $plugin_admin, 'update_subscription_price_custom_bulk_action_admin_notice');
 		$this->loader->add_action('wp_ajax_anfol_mark_order_complete', $plugin_admin, 'ajax_mark_order_complete');
 		$this->loader->add_action('wp_ajax_nopriv_anfol_mark_order_complete', $plugin_admin, 'ajax_mark_order_complete');
+		$this->loader->add_action('admin_init', $plugin_admin, 'admin_init');
 	}
 
 	/**

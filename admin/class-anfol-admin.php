@@ -281,6 +281,13 @@ class Anfol_Admin
 		exit;
 	}
 
+	public function admin_init() {
+		if (is_admin() && function_exists('rcfwc_woo_register_check')) {
+			// Supprime la fonction de l'extension du hook
+			remove_action('woocommerce_register_post', 'rcfwc_woo_register_check', 10, 3);
+		}
+	}
+
 
 
 }
