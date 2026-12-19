@@ -131,7 +131,7 @@ if ( ! class_exists( 'WC_Email_Commande_ToShipping' ) ) :
 
             ob_start();
 
-            wc_get_template($this->template_html, array_merge($args, $this->get_template_args($args)), '', $this->template_base);
+            wc_get_template($this->template_html, $this->get_template_args($args), '', $this->template_base);
 
             return ob_get_clean();
         }
@@ -151,7 +151,7 @@ if ( ! class_exists( 'WC_Email_Commande_ToShipping' ) ) :
 
             ob_start();
 
-            wc_get_template($this->template_html, array_merge($args, $this->get_template_args($args)), '', $this->template_base);
+            wc_get_template($this->template_plain, $this->get_template_args($args), '', $this->template_base);
 
             return ob_get_clean();
         }
@@ -172,7 +172,7 @@ if ( ! class_exists( 'WC_Email_Commande_ToShipping' ) ) :
                 'email_heading' => $this->get_heading(),
                 'additional_content' => $this->get_additional_content(),
                 'sent_to_admin' => true,
-                'plain_text' => false,
+                'plain_text' => $args['plain_text'] ?? false,
                 'email' => $this,
             ];
         }
