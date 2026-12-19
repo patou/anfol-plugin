@@ -14,13 +14,10 @@ printf("Livraison pour %s:\n\n", $order->get_formatted_billing_full_name());
 $items = $order->get_items();
 $shipped_items = array();
 
-foreach ($items as $item_id => $item) {
+foreach ($items as $item) {
     $product = $item->get_product();
     if ($product && !$product->is_virtual()) {
-        $shipped_items[] = array(
-            'name' => $product->get_name(),
-            'quantity' => $item->get_quantity(),
-        );
+        $shipped_items[] = $item;
     }
 }
 
@@ -28,7 +25,18 @@ if (!empty($shipped_items)) {
     echo "Produits à livrer:\n";
     echo "------------------\n";
     foreach ($shipped_items as $item) {
-        echo "- " . $item['name'] . " x " . $item['quantity'] . "\n";
+        echo '- ' . $item->get_name() . ' x ' . $item->get_quantity();
+        $item_meta = wc_display_item_meta($item, array(
+            'before' => '',
+            'separator' => "\n  - ",
+            'after' => '',
+            'echo' => false,
+            'autop' => false,
+        ));
+        if ($item_meta !== '') {
+            echo "\n  - " . wp_strip_all_tags($item_meta);
+        }
+        echo "\n";
     }
     echo "\n";
 } else {
@@ -66,6 +74,8 @@ $admin_url = add_query_arg(
     ),
     admin_url('admin-ajax.php')
 );
+echo __('Voir la commande', 'anfol-plugin') . " :\n";
+echo esc_url_raw($order->get_edit_order_url()) . "\n\n";
 echo "Une fois la commande expédiée, marquez la commande comme Terminée :\n";
 echo $admin_url . "\n\n";
 
