@@ -80,6 +80,7 @@ class Anfol
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
+		$this->define_mailpoet_hooks();
 
 	}
 
@@ -124,6 +125,11 @@ class Anfol
 		 * side of the site.
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'public/class-anfol-public.php';
+
+		/**
+		 * La classe qui remplace l'action de notification des automatisations MailPoet.
+		 */
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-anfol-mailpoet-notification.php';
 
 		$this->loader = new Anfol_Loader();
 
@@ -193,6 +199,18 @@ class Anfol
 		$this->loader->add_action('woocommerce_order_is_download_permitted', $plugin_public, 'allow_downloads_for_custom_status', 5, 2);
 		$this->loader->add_action('woocommerce_order_status_changed', $plugin_public, 'change_order_status_to_shipping', 10, 4);
 		$this->loader->add_action('woocommerce_email_classes', $this, 'register_order_to_shipping_email');
+	}
+
+	/**
+	 * Remplace l'action « Envoyer un email de notification » des automatisations MailPoet
+	 * par celle du plugin, qui remplace les balises (numéro de commande, client, montant, lien).
+	 *
+	 * @since    1.0.0
+	 * @access   private
+	 */
+	private function define_mailpoet_hooks()
+	{
+		$this->loader->add_action('mailpoet/automation/step', 'Anfol_MailPoet_Notification', 'replace_action', 1);
 	}
 
 	function register_order_to_shipping_email($email_classes)
