@@ -106,14 +106,17 @@ if ( ! class_exists( 'Anfol_MailPoet_Notification_Action' ) ) :
 			$subject = self::replace_tags( (string) ( $step_args['subject'] ?? '' ), $order );
 			$text    = self::replace_tags( (string) ( $step_args['email_text'] ?? '' ), $order );
 
-			$container = \MailPoet\DI\ContainerWrapper::getInstance();
-			$sender    = empty( $step_args['sender_address'] ) ? null : array(
+			$container              = \MailPoet\DI\ContainerWrapper::getInstance();
+			$subscribers_repository = $container->get( \MailPoet\Subscribers\SubscribersRepository::class );
+			$sender                 = empty( $step_args['sender_address'] ) ? null : array(
 				'name'    => $step_args['sender_name'] ?? '',
 				'address' => $step_args['sender_address'],
 			);
 			$mailer = $container->get( \MailPoet\Mailer\MailerFactory::class )->buildMailer( null, $sender );
 
 			foreach ( (array) ( $step_args['emails'] ?? array() ) as $email ) {
+				$subscriber = $subscribers_repository->findOneBy( array( 'email' => $email ) );
+
 				$response = $mailer->send(
 					array(
 						'subject' => $subject,
@@ -125,7 +128,10 @@ if ( ! class_exists( 'Anfol_MailPoet_Notification_Action' ) ) :
 					array( 'email' => $email ),
 					array(
 						'meta' => array(
-							'email_type' => \MailPoet\Entities\NewsletterEntity::TYPE_AUTOMATION_NOTIFICATION,
+							'email_type'        => \MailPoet\Entities\NewsletterEntity::TYPE_AUTOMATION_NOTIFICATION,
+							// Le service d'envoi refuse un message dont ces deux champs manquent.
+							'subscriber_status' => $subscriber ? $subscriber->getStatus() : 'unknown',
+							'subscriber_source' => $subscriber ? ( $subscriber->getSource() ?: 'unknown' ) : 'unknown',
 						),
 					)
 				);
