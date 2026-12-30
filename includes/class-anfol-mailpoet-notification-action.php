@@ -131,8 +131,20 @@ if ( ! class_exists( 'Anfol_MailPoet_Notification_Action' ) ) :
 				);
 
 				if ( empty( $response['response'] ) ) {
+					$error = $response['error'] ?? null;
+
+					if ( $error instanceof \MailPoet\Mailer\MailerError ) {
+						// MailerError n'a pas de __toString : on lit son message (et les erreurs par destinataire).
+						$error_message = $error->getMessageWithFailedSubscribers();
+						if ( '' === $error_message ) {
+							$error_message = sprintf( 'opération %s, niveau %s, sans message', $error->getOperation(), $error->getLevel() );
+						}
+					} else {
+						$error_message = is_scalar( $error ) ? (string) $error : '';
+					}
+
 					throw new \MailPoet\Automation\Engine\Exceptions\RuntimeException(
-						sprintf( 'Échec de l’envoi de la notification : %s', $response['error'] ?? '' )
+						sprintf( 'Échec de l’envoi de la notification : %s', $error_message )
 					);
 				}
 			}
