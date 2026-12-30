@@ -106,6 +106,9 @@ if ( ! class_exists( 'Anfol_MailPoet_Notification_Action' ) ) :
 			$subject = self::replace_tags( (string) ( $step_args['subject'] ?? '' ), $order );
 			$text    = self::replace_tags( (string) ( $step_args['email_text'] ?? '' ), $order );
 
+			// Le texte du bloc est du texte brut : sans <br>, la partie HTML du mail perd les retours à la ligne.
+			$html = nl2br( $text );
+
 			$container              = \MailPoet\DI\ContainerWrapper::getInstance();
 			$subscribers_repository = $container->get( \MailPoet\Subscribers\SubscribersRepository::class );
 			$sender                 = empty( $step_args['sender_address'] ) ? null : array(
@@ -121,7 +124,7 @@ if ( ! class_exists( 'Anfol_MailPoet_Notification_Action' ) ) :
 					array(
 						'subject' => $subject,
 						'body'    => array(
-							'html' => $text,
+							'html' => $html,
 							'text' => $text,
 						),
 					),
